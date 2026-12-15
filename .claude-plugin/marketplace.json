@@ -9,9 +9,17 @@
     {
       "name": "flogger",
       "source": "./plugins/flogger",
-      "description": "Connect .NET and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events, with a plan first and checks at the end.",
+      "description": "Connect .NET, React and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events, with a plan first and checks at the end.",
       "category": "observability",
-      "tags": ["observability", "logging", "tracing", "dotnet", "nextjs", "hangfire"]
+      "tags": [
+        "observability",
+        "logging",
+        "tracing",
+        "dotnet",
+        "react",
+        "nextjs",
+        "hangfire"
+      ]
     }
   ]
 }

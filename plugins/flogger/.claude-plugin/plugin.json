@@ -1,7 +1,7 @@
 {
   "name": "flogger",
-  "description": "Connect .NET and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events.",
-  "version": "0.1.0",
+  "description": "Connect .NET, React and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events.",
+  "version": "0.2.0",
   "author": {
     "name": "mkojoa",
     "url": "https://github.com/mkojoa"
@@ -12,6 +12,7 @@
     "observability",
     "opentelemetry",
     "dotnet",
+    "react",
     "nextjs"
   ],
   "license": "MIT",

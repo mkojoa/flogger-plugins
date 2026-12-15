@@ -10,8 +10,9 @@ Ask Claude to "add Flogger to this app" (or run `/flogger:integrate`). Claude wi
 3. **Instrument** it on a branch, so it stays off until a key is set.
 4. **Verify** that data arrives: every service, a browser-to-API trace, jobs, releases and events.
 
-Supported today: **ASP.NET Core and .NET worker services** (Serilog, Hangfire), **Next.js 15 and 16**
-(server and browser), and releases from **GitHub Actions** or **Azure DevOps**.
+Supported today: **ASP.NET Core and .NET worker services** (Serilog, Hangfire), **React** (Vite, Create
+React App, React Router), **React with a C# API** or the **ASP.NET Core + React template**, **Next.js 15
+and 16** (server and browser), and releases from **GitHub Actions** or **Azure DevOps**.
 
 ## Install
 
@@ -53,6 +54,7 @@ plugins/flogger/skills/integrate/
 ├── flogger-setup.md    dashboard steps: project, keys, where each value goes
 ├── dotnet.md           ASP.NET Core, workers, Serilog, Hangfire
 ├── nextjs.md           server and browser, error pages, Docker build args
+├── react.md            React SPAs, React + C# API, the ASP.NET Core + React template
 ├── ci-releases.md      release reporting from GitHub Actions and Azure DevOps
 ├── events.md           choosing business events, keeping personal data out
 ├── verify.md           checklist and known problems

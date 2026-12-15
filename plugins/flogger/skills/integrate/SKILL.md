@@ -1,13 +1,14 @@
 ---
 name: integrate
-description: Connect an app to Flogger (logs, traces, errors, background jobs, releases and product events). Covers ASP.NET Core and .NET worker services, Hangfire, Serilog, Next.js (server and browser), GitHub Actions and Azure DevOps. Surveys the app, proposes a plan, instruments it so it stays off until a key is set, and verifies data arrives.
-when_to_use: Use when the user asks to add, integrate, set up or connect Flogger, observability, monitoring, error tracking, logging or tracing in a .NET or Next.js app; to send Hangfire job failures, deploys or business events to Flogger; or to check why an app's data is not showing in Flogger.
+description: Connect an app to Flogger (logs, traces, errors, background jobs, releases and product events). Covers ASP.NET Core and .NET worker services, Hangfire, Serilog, React (Vite, Create React App, React Router), React with a C# API or the ASP.NET Core + React template, Next.js (server and browser), GitHub Actions and Azure DevOps. Surveys the app, proposes a plan, instruments it so it stays off until a key is set, and verifies data arrives.
+when_to_use: Use when the user asks to add, integrate, set up or connect Flogger, observability, monitoring, error tracking, logging or tracing in a .NET, C#, React or Next.js app; to send Hangfire job failures, deploys or business events to Flogger; or to check why an app's data is not showing in Flogger.
 ---
 
 # Connect an app to Flogger
 
 Flogger collects an app's errors, logs, traces, metrics and product events in one place. Its SDKs are
-`Flogger.Sdk.AspNetCore` / `Flogger.Sdk` / `Flogger.Sdk.Serilog` on NuGet and `@flogger/nextjs` on npm.
+`Flogger.Sdk.AspNetCore` / `Flogger.Sdk` / `Flogger.Sdk.Serilog` on NuGet, and `@flogger/react` and
+`@flogger/nextjs` on npm.
 The hosted endpoint is `https://flogger.persol-enterprise.com`.
 
 Work in four phases. Do not skip the plan: show it and wait for the user's go-ahead before editing.
@@ -17,12 +18,15 @@ Work in four phases. Do not skip the plan: show it and wait for the user's go-ah
 Read the code before proposing anything. Find out:
 
 - **Stack and versions.** .NET target framework (the SDK supports .NET 5 and later), ASP.NET Core or a
-  worker (`Host.CreateApplicationBuilder`), Next.js version (15 or 16), pnpm/npm/yarn.
+  worker (`Host.CreateApplicationBuilder`), Next.js version (15 or 16) or plain React (Vite or Create React
+  App, React Router version), pnpm/npm/yarn. Note an ASP.NET Core + React template (`*.Server` with a
+  `*.client` or `ClientApp/` folder built during `dotnet publish`).
 - **Logging.** Plain `ILogger`, or Serilog (`UseSerilog`, `AddSerilog`, `Log.Logger`).
 - **Background work.** Hangfire (`AddHangfire`, `BackgroundJob.Enqueue`, `[AutomaticRetry]`), hosted services,
   Quartz, MassTransit. Note how each job reports failure: does it throw, or log and return?
 - **Outgoing calls.** `HttpClient` to providers or other services: these become spans automatically.
-- **How the browser reaches the API.** Same origin (for example `/api` through nginx) or another domain.
+- **How the browser reaches the API.** Same origin (for example `/api` through nginx, or a React app served
+  by ASP.NET Core) or another domain (then the API's CORS must allow `traceparent`).
 - **Config and secrets.** Where env vars come from (`.env` on a server, compose `environment:`, Key Vault,
   pipeline variables). Never put keys in tracked `appsettings.json`.
 - **Build and deploy.** Dockerfiles (build args for `NEXT_PUBLIC_*`), GitHub Actions or Azure DevOps, how the
@@ -36,7 +40,7 @@ Show the user a short plan, then ask before changing files. The plan covers:
 1. **Flogger setup the user does in the dashboard** (Claude can't): see [flogger-setup.md](flogger-setup.md).
    One project per app, one ingestion key for all of its services.
 2. **Service names**, one per process: `<app>-api`, `<app>-worker`, `<app>-ui` (Next.js server),
-   `<app>-ui-browser`. Same key, different names; Flogger separates them by name.
+   `<app>-ui-browser` (Next.js browser) or `<app>-web` (React). Same key, different names; Flogger separates them by name.
 3. **What each part sends** (a table: part → logs / traces / errors / events).
 4. **Background jobs**: which job framework, and that only a job's last failed attempt becomes an issue.
 5. **Releases** from CI, and **business events** to add (see [events.md](events.md)).
@@ -52,6 +56,8 @@ Follow the stack guides. Each has exact code:
 - .NET (ASP.NET Core, workers, Serilog, Hangfire): [dotnet.md](dotnet.md), with
   [templates/FloggerJobFilter.cs](templates/FloggerJobFilter.cs) for Hangfire.
 - Next.js (server, browser, error pages, Docker build args): [nextjs.md](nextjs.md).
+- React (Vite, Create React App, React Router), React with a C# API, and the ASP.NET Core + React
+  template: [react.md](react.md).
 - Releases from CI: [ci-releases.md](ci-releases.md) (GitHub Actions and Azure DevOps).
 - Product events: [events.md](events.md).
 
