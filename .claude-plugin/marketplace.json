@@ -1,0 +1,17 @@
+{
+  "name": "flogger-plugins",
+  "description": "Claude Code plugins for Flogger, the logs, traces, errors and events platform.",
+  "owner": {
+    "name": "mkojoa",
+    "url": "https://github.com/mkojoa"
+  },
+  "plugins": [
+    {
+      "name": "flogger",
+      "source": "./plugins/flogger",
+      "description": "Connect .NET and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events, with a plan first and checks at the end.",
+      "category": "observability",
+      "tags": ["observability", "logging", "tracing", "dotnet", "nextjs", "hangfire"]
+    }
+  ]
+}
