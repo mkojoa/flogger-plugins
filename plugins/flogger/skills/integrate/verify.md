@@ -59,6 +59,9 @@ Run the app with a fake endpoint (a small HTTP server that accepts `POST /v1/tra
 | New deploy run stays `pending` with no jobs | An older run of the same workflow is still waiting for approval | Cancel the older run (with the user's agreement); the new one starts |
 | A `log_count` alert never fires, or always fires | The query has no `env:`, or the quoted text isn't what the code logs | Search the query in Logs first; add `env:production` ([alerts-dashboards.md](alerts-dashboards.md)) |
 | An outage, but the alert email only says "error storm" | The service has no rule of its own | Add a `span_error_rate` rule per service ([alerts-dashboards.md](alerts-dashboards.md#a-starting-set)) |
+| Creating a dashboard gets 403 | API keys can't manage dashboards | Use a signed-in user's token, or build them in the UI ([dashboards.md](dashboards.md#access)) |
+| "Slowest endpoints" shows only `GET` and `POST` | Older ASP.NET Core names request spans by method | Group by `@url.path` ([dashboards.md](dashboards.md#1-find-out-what-the-data-really-looks-like)) |
+| A dashboard widget is empty | Nothing happened yet (no failures, service not in production, new event), or a wrong query | Run the query on `/timeseries`: 200 with no data is fine, 400 is a broken widget |
 | Business totals on a dashboard are far too low | The widget counts events, but each event carries a batch `count` | Chart the sum of `count` |
 | No data at all, no errors | Wrong project's key, or the time range doesn't include now | Check the key's project; set the range to the last 15 minutes |
 

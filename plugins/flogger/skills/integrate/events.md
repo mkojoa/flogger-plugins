@@ -123,7 +123,7 @@ finally
 - **Enum properties need a fallback.** Map unknown values to `"UNKNOWN"` (`Enum.TryParse` plus
   `Enum.IsDefined`) so a bad value doesn't throw and doesn't create one chart series per raw number.
 - Dashboards then chart the **sum of `count`**, not the number of events
-  ([alerts-dashboards.md](alerts-dashboards.md#business-dashboard-from-counted-events)).
+  ([dashboards.md](dashboards.md#business-dashboard-from-counted-events)).
 
 ## Checking events before merging
 

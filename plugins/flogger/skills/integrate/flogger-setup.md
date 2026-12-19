@@ -52,7 +52,8 @@ normal workflow job, a common mistake.
 ## 5. Optional, after data arrives
 
 - **Alerts and dashboards**: add a channel under Settings → Notifications (email, Slack, Teams), then
-  follow [alerts-dashboards.md](alerts-dashboards.md) for the rules and dashboards to create.
+  follow [alerts-dashboards.md](alerts-dashboards.md) for the rules and [dashboards.md](dashboards.md)
+  for the dashboards to create.
 - **Sampling**: Settings → Sampling can drop or thin traces, logs, events or errors without a redeploy
   (for example drop `GET /health`, keep 10% of `page.view`). Dropped data doesn't count towards usage.
 - **Privacy**: Settings → Privacy for scrubbing rules.

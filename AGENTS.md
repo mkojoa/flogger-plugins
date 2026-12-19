@@ -34,7 +34,8 @@ It links to one guide per stack. Read the one that matches the app before writin
 | [nextjs.md](plugins/flogger/skills/integrate/nextjs.md) | Next.js server and browser |
 | [ci-releases.md](plugins/flogger/skills/integrate/ci-releases.md) | Reporting deploys from GitHub Actions and Azure DevOps |
 | [events.md](plugins/flogger/skills/integrate/events.md) | Business events without personal data, counted batches |
-| [alerts-dashboards.md](plugins/flogger/skills/integrate/alerts-dashboards.md) | Alert rules, FQL queries, dashboards, a business dashboard |
+| [alerts-dashboards.md](plugins/flogger/skills/integrate/alerts-dashboards.md) | Alert rules and FQL queries, one rule per service |
+| [dashboards.md](plugins/flogger/skills/integrate/dashboards.md) | Dashboards: check the data, test every widget, the full set |
 | [verify.md](plugins/flogger/skills/integrate/verify.md) | Checks before and after deploy, and known problems with fixes |
 
 To point another agent at these rules permanently, copy this file into the app's repo as `AGENTS.md`

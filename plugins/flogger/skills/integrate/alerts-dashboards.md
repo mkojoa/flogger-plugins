@@ -1,4 +1,4 @@
-# Alerts and dashboards
+# Alerts
 
 Do this once data arrives. The user creates them in Flogger, or gives you an API key that can call
 the alert-rules API. Propose the list first; don't create rules nobody asked for.
@@ -98,32 +98,9 @@ Example, one system of APIs, workers and portals:
 
 ## Dashboards
 
-Up to 40 widgets. Sources: logs, spans, errors, events, metrics. Charts: line, area, bar, number, top
-list, table, heatmap. Templates exist for ASP.NET Core, the .NET runtime and Web Vitals: add those first.
-
-A useful set:
-
-1. **Overview**: requests, error rate and p95 per service; open issues.
-2. **One per API**: the ASP.NET Core template filtered to the service, plus slowest endpoints (top list).
-3. **Workers**: units processed, failures, duration.
-4. **Browser**: the Web Vitals template, JS errors by page.
-5. **Business**: from product events ([events.md](events.md)).
-
-Filter each dashboard by `env:` so test traffic doesn't mix in. Share links may need a paid plan.
-
-## Business dashboard from counted events
-
-When an event carries a count for a batch (see [events.md](events.md#batches-count-dont-send-one-per-item)),
-chart the **sum of `count`**, not the number of events: one event can stand for thousands of items.
-
-| Widget | Event | Calculation | Split by | Chart |
-|---|---|---|---|---|
-| Items saved today | `invoices.saved` | sum of `count` | none | number |
-| Items saved per day | `invoices.saved` | sum of `count` | `type` | bar, daily |
-| Duplicates | `invoices.saved` | sum of `duplicates` | none | line |
-| Failed | `invoices.saved` | sum of `failed` | `type` | line |
-| Exports | `report.exported` | number of events | `report` | top list |
-| Sign-ups | `taxpayer.registered` | number of events | a category property | bar, daily |
+See [dashboards.md](dashboards.md): what to check in the data first, the widget rules, testing every
+widget before saving, and the full set (overview, one per API, pipeline, portals, sign-in, database,
+releases, business, jobs, dependencies, capacity, usage).
 
 Alerts can't be built on product events. To alert on a business failure, also write a log line at
 the same place and alert on that with `log_count`.

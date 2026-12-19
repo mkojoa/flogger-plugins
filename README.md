@@ -68,7 +68,8 @@ plugins/flogger/skills/integrate/
 ├── react.md            React SPAs, React 17 and BFFs, React + C# API, the ASP.NET Core + React template
 ├── ci-releases.md      release reporting from GitHub Actions and Azure DevOps
 ├── events.md           choosing business events, counted batches, keeping personal data out
-├── alerts-dashboards.md alert rules, queries, dashboards
+├── alerts-dashboards.md alert rules and queries
+├── dashboards.md       dashboards: data checks, widget rules, the full set
 ├── verify.md           checklist and known problems
 └── templates/FloggerJobFilter.cs
 ```
