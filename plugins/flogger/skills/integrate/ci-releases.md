@@ -124,6 +124,13 @@ Secret variables are not exposed to scripts automatically; map them through `env
 If `FLOGGER_API_KEY` is not defined at all, `$(FLOGGER_API_KEY)` is passed through literally; check for
 that too if the pipeline may run without it: `case "$FLOGGER_API_KEY" in '$('*|'') exit 0;; esac`.
 
+## Runs waiting for approval
+
+With environment approvals, every merge leaves a run waiting at the next gate. A newer run for the same
+workflow can sit in `pending` behind an older one that is still `waiting`. The newer run already holds
+the older changes, so the old one can be cancelled (`gh run cancel <id>`), with the user's agreement.
+Never approve a gate yourself.
+
 ## After adding the secret
 
 A GitHub **re-run** of an earlier run may still skip the step. Start a fresh run instead

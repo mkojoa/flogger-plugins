@@ -1,7 +1,7 @@
 ---
 name: integrate
 description: Connect an app to Flogger (logs, traces, errors, background jobs, releases and product events). Covers ASP.NET Core and .NET worker services, Hangfire, Serilog, SQL Server, React (Vite, Create React App, React Router, React 17), React with a C# API or a BFF, Next.js (server and browser), GitHub Actions and Azure DevOps. Surveys the app, proposes a plan, instruments it so it stays off until a key is set, and verifies data arrives.
-when_to_use: Use when the user asks to add, integrate, set up or connect Flogger, observability, monitoring, error tracking, logging or tracing in a .NET, C#, React or Next.js app; to replace Seq, New Relic or another logging or APM tool with Flogger; to send Hangfire job failures, deploys or business events to Flogger; or to check why an app's data is not showing in Flogger, or why an app broke after Flogger was added.
+when_to_use: Use when the user asks to add, integrate, set up or connect Flogger, observability, monitoring, error tracking, logging or tracing in a .NET, C#, React or Next.js app; to replace Seq, New Relic or another logging or APM tool with Flogger; to send Hangfire job failures, deploys or business events to Flogger; to set up Flogger alerts or dashboards; or to check why an app's data is not showing in Flogger, or why an app broke after Flogger was added.
 ---
 
 # Connect an app to Flogger
@@ -66,6 +66,7 @@ Stack guides with exact code:
 - Next.js: [nextjs.md](nextjs.md)
 - Releases from CI: [ci-releases.md](ci-releases.md)
 - Product events: [events.md](events.md)
+- Alerts and dashboards, after data arrives: [alerts-dashboards.md](alerts-dashboards.md)
 
 **Rules that apply everywhere**
 
@@ -103,6 +104,8 @@ Finish with:
 - the settings the user must add, per environment, ready to paste;
 - the CI secret and variable to add (`FLOGGER_API_KEY`, `FLOGGER_PROJECT_ID`);
 - anything to do on servers (files to delete, old settings such as `Seq` entries to remove);
-- how to check it in Flogger, and two alerts to start with: **New issue**, and **Span error rate** on the main API.
+- how to check it in Flogger, and the alerts and dashboards to add ([alerts-dashboards.md](alerts-dashboards.md)).
 
-Don't approve or start deployments unless the user asks. You can watch the runs and report.
+Don't approve or start deployments unless the user asks. You can watch the runs and report. Older runs
+still waiting for approval can hold up the new ones (one deploy at a time per environment): list them,
+and cancel them only when the user agrees.

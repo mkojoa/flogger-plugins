@@ -1,7 +1,7 @@
 {
   "name": "flogger",
   "description": "Connect .NET, React and Next.js apps to Flogger: logs, traces, errors, background jobs, releases and product events.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "author": {
     "name": "mkojoa",
     "url": "https://github.com/mkojoa"

@@ -21,6 +21,8 @@ It links to one guide per stack. Read the one that matches the app before writin
 8. **Same version everywhere**: the release in the app equals the one CI reports.
 9. **Don't change what you weren't asked to** (auth, signing keys, other teams' code).
 10. **Prove it.** Run it against a fake endpoint before merging; check real data after deploy.
+11. **Business events are few and counted.** One event per batch with counts, duplicates apart; no
+    personal data. Dashboards sum the `count`.
 
 ## Guides
 
@@ -31,7 +33,8 @@ It links to one guide per stack. Read the one that matches the app before writin
 | [react.md](plugins/flogger/skills/integrate/react.md) | React 18+, React 17 and BFFs, React with a C# API |
 | [nextjs.md](plugins/flogger/skills/integrate/nextjs.md) | Next.js server and browser |
 | [ci-releases.md](plugins/flogger/skills/integrate/ci-releases.md) | Reporting deploys from GitHub Actions and Azure DevOps |
-| [events.md](plugins/flogger/skills/integrate/events.md) | Business events without personal data |
+| [events.md](plugins/flogger/skills/integrate/events.md) | Business events without personal data, counted batches |
+| [alerts-dashboards.md](plugins/flogger/skills/integrate/alerts-dashboards.md) | Alert rules, FQL queries, dashboards, a business dashboard |
 | [verify.md](plugins/flogger/skills/integrate/verify.md) | Checks before and after deploy, and known problems with fixes |
 
 To point another agent at these rules permanently, copy this file into the app's repo as `AGENTS.md`

@@ -16,8 +16,8 @@ Supported today: **ASP.NET Core and .NET worker services** (Serilog, Hangfire, S
 releases from **GitHub Actions** or **Azure DevOps**.
 
 The guides include what we learned rolling Flogger out across a system of APIs, workers and portals:
-keeping it quiet, only real errors as issues, SQL tracing, replacing Seq and New Relic, and the deploy
-problems that came with it.
+keeping it quiet, only real errors as issues, SQL tracing, replacing Seq and New Relic, business
+events and dashboards, alerts that fire when they should, and the deploy problems that came with it.
 
 ## Other AI agents
 
@@ -67,7 +67,8 @@ plugins/flogger/skills/integrate/
 ├── nextjs.md           server and browser, error pages, Docker build args
 ├── react.md            React SPAs, React 17 and BFFs, React + C# API, the ASP.NET Core + React template
 ├── ci-releases.md      release reporting from GitHub Actions and Azure DevOps
-├── events.md           choosing business events, keeping personal data out
+├── events.md           choosing business events, counted batches, keeping personal data out
+├── alerts-dashboards.md alert rules, queries, dashboards
 ├── verify.md           checklist and known problems
 └── templates/FloggerJobFilter.cs
 ```

@@ -20,7 +20,7 @@ and report what you saw, with evidence (status codes, trace ids, counts).
    Its trace should show the request, then `JOB <Type>.<Method>`, then the outgoing provider call.
 5. **Release.** The CI log shows `Flogger release <version>: HTTP 201` (or 200), and the Releases page
    lists it. The version matches the `release` on spans.
-6. **Events.** `page.view` from the browser; business events once they happen.
+6. **Events.** `page.view` from the browser; business events once they happen, with the expected properties.
 7. **Nothing rejected.** No 401/403 from ingest in the browser console or the server logs.
 8. **Still works without Flogger.** With the key unset, or the endpoint unreachable, the app starts and
    serves normally (check this locally before merging).
@@ -56,6 +56,9 @@ Run the app with a fake endpoint (a small HTTP server that accepts `POST /v1/tra
 | `/flogger-config.js` shows `null` | No browser key in the server's settings, or the app wasn't restarted | Add the setting, redeploy or recycle |
 | Build warnings "not tested with net6.0" | The SDK brings Microsoft.Extensions 10 on older .NET | Expected; harmless |
 | CI build fails: `@flogger/browser/dist/index.js Module parse failed: Unexpected token` (passes locally) | Create React App 4 / webpack 4 can't parse `?.`; newer browser data in CI means Babel no longer converts it | Compile the package with the app's Babel rule ([react.md](react.md#react-17-or-older-or-a-key-set-at-runtime-bff)) |
+| New deploy run stays `pending` with no jobs | An older run of the same workflow is still waiting for approval | Cancel the older run (with the user's agreement); the new one starts |
+| A `log_count` alert never fires, or always fires | The query has no `env:`, or the quoted text isn't what the code logs | Search the query in Logs first; add `env:production` ([alerts-dashboards.md](alerts-dashboards.md)) |
+| Business totals on a dashboard are far too low | The widget counts events, but each event carries a batch `count` | Chart the sum of `count` |
 | No data at all, no errors | Wrong project's key, or the time range doesn't include now | Check the key's project; set the range to the last 15 minutes |
 
 ## Server-side checks (when the user hosts Flogger and gives access)

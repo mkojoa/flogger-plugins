@@ -51,8 +51,8 @@ normal workflow job, a common mistake.
 
 ## 5. Optional, after data arrives
 
-- **Alerts**: add a channel under Settings → Notifications (email, Slack, Teams), then in **Alerts** create
-  **New issue** and **Regression** rules, and a **Span error rate** rule on the main API service.
+- **Alerts and dashboards**: add a channel under Settings → Notifications (email, Slack, Teams), then
+  follow [alerts-dashboards.md](alerts-dashboards.md) for the rules and dashboards to create.
 - **Sampling**: Settings → Sampling can drop or thin traces, logs, events or errors without a redeploy
   (for example drop `GET /health`, keep 10% of `page.view`). Dropped data doesn't count towards usage.
 - **Privacy**: Settings → Privacy for scrubbing rules.
