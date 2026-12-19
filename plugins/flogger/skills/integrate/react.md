@@ -110,6 +110,28 @@ Call `reportError` from the app's error boundary `componentDidCatch`, and `setMo
 the app learns who is signed in. API calls go to the same site, so `traceparent` reaches the BFF and its
 calls to the API join the same trace.
 
+**Create React App 4 (webpack 4) can't read `@flogger/browser` as published.** The package uses `?.`
+and `??`; CRA only converts those in `node_modules` when a browser in `browserslist` needs it, and with
+current browser data none does, so the build fails with `Module parse failed: Unexpected token` (a
+local build can still pass with older browser data). Send the package through the app's own Babel
+rule, which always converts them. With craco:
+
+```js
+// craco.config.js
+function compileFloggerWithAppCode(webpackConfig) {
+  const flogger = path.dirname(require.resolve('@flogger/browser/package.json'))
+  const rules = webpackConfig.module.rules.find(rule => Array.isArray(rule.oneOf)).oneOf
+  const appBabel = rules.find(rule => String(rule.loader).includes('babel-loader') && rule.include && !rule.exclude)
+  if (!appBabel) throw new Error("react-scripts' babel-loader rule for src/ was not found")
+  appBabel.include = [].concat(appBabel.include, flogger)
+  return webpackConfig
+}
+// module.exports = { webpack: { configure: compileFloggerWithAppCode, ... } }
+```
+
+Without craco, use `react-app-rewired` the same way. CRA 5 (webpack 5) and Vite don't need this. Test
+it with modern targets (`"production": ["last 1 chrome version"]`), or the problem stays hidden.
+
 Check the page's Content Security Policy: `connect-src` must allow the Flogger endpoint, and `script-src`
 must allow `'self'` for `/flogger-config.js`.
 
@@ -168,10 +190,11 @@ store it as a plain CI variable (it can only send data).
 GitHub Actions, building directly:
 
 ```yaml
-- run: npm run build
+- run: |
+    export VITE_FLOGGER_RELEASE="${GITHUB_SHA::7}"   # the same short commit CI reports as the release
+    npm run build
   env:
     VITE_FLOGGER_KEY: ${{ vars.FLOGGER_INGESTION_KEY }}
-    VITE_FLOGGER_RELEASE: ${{ github.sha }}
 ```
 
 Docker build stage:

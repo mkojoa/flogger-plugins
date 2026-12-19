@@ -75,10 +75,12 @@ Configuration keys are case-insensitive, so a lower-case section works the same:
 Give the user one block per environment, ready to paste. Keep the environment names identical across
 every service of the system (for example `development`, `staging`, `production`): Flogger filters by them.
 
-For a release with no extra setting, publish with the commit as the version and read it back:
+For a release with no extra setting, publish with the short commit (7 characters, easy to read on the
+Releases page) as the version and read it back. On a Windows runner with PowerShell, use
+`$($env:GITHUB_SHA.Substring(0,7))` instead:
 
 ```sh
-dotnet publish -c Release -p:InformationalVersion=$GITHUB_SHA -p:IncludeSourceRevisionInInformationalVersion=false
+dotnet publish -c Release -p:InformationalVersion=${GITHUB_SHA::7} -p:IncludeSourceRevisionInInformationalVersion=false
 ```
 
 ```csharp

@@ -55,6 +55,7 @@ Run the app with a fake endpoint (a small HTTP server that accepts `POST /v1/tra
 | Browser and BFF in separate traces, odd calls to a beacon host | Another APM script (New Relic) overwrites `traceparent` | Remove the other APM script and its CSP domains |
 | `/flogger-config.js` shows `null` | No browser key in the server's settings, or the app wasn't restarted | Add the setting, redeploy or recycle |
 | Build warnings "not tested with net6.0" | The SDK brings Microsoft.Extensions 10 on older .NET | Expected; harmless |
+| CI build fails: `@flogger/browser/dist/index.js Module parse failed: Unexpected token` (passes locally) | Create React App 4 / webpack 4 can't parse `?.`; newer browser data in CI means Babel no longer converts it | Compile the package with the app's Babel rule ([react.md](react.md#react-17-or-older-or-a-key-set-at-runtime-bff)) |
 | No data at all, no errors | Wrong project's key, or the time range doesn't include now | Check the key's project; set the range to the last 15 minutes |
 
 ## Server-side checks (when the user hosts Flogger and gives access)
