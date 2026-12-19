@@ -104,7 +104,8 @@ Finish with:
 - the settings the user must add, per environment, ready to paste;
 - the CI secret and variable to add (`FLOGGER_API_KEY`, `FLOGGER_PROJECT_ID`);
 - anything to do on servers (files to delete, old settings such as `Seq` entries to remove);
-- how to check it in Flogger, and the alerts and dashboards to add ([alerts-dashboards.md](alerts-dashboards.md)).
+- how to check it in Flogger, and the alerts and dashboards to add ([alerts-dashboards.md](alerts-dashboards.md)):
+  each new service gets its own "failing" rule;
 
 Don't approve or start deployments unless the user asks. You can watch the runs and report. Older runs
 still waiting for approval can hold up the new ones (one deploy at a time per environment): list them,

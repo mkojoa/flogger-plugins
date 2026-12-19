@@ -46,19 +46,53 @@ Per worker or pipeline:
 - **Stopped**: `log_count` **below** 1 for a message the worker logs on every unit of work, over a
   window longer than its quietest normal gap.
 - **Rejecting**: `log_count` above N for its warning message (for example "completed with failures").
+- **Failing**: `span_error_rate` on the worker's service, with a higher threshold (10%) and a longer
+  window (15 minutes) than an API: one bad file shouldn't page anyone.
 
-Set `throttleMinutes` (30 is a good start) on the "failing" and "storm" rules, so a long outage keeps
-reminding people; leave it at 0 for new issues.
+Per kind of job the business cares about (exports, payments, imports):
+
+- **Jobs failing**: `log_count` at or above N for the error the job logs when it fails (for example
+  `service:<name> level:error "failed for user"`). Alerts can't use product events, so the log line
+  is what the rule watches, even when an `export.failed` event is also sent.
+
+Per browser app: **users affected**, `users_affected` at or above 5 on `service:<web service>`.
+
+Re-notify (`throttleMinutes`): 30 on the "failing" and "storm" rules, so a long outage keeps
+reminding people; 60 on "jobs failing". For issue kinds it is a per-issue cooldown (default 60).
+
+**Every service gets its own "failing" rule.** When Flogger is added to one more service, add its rule
+in the same change, and list in the hand-off which services have one. The project-wide rules (new
+issue, regression, error storm) cover it in the meantime, but they don't say *which* service is down.
+
+Example, one system of APIs, workers and portals:
+
+| Rule | Kind | Query | Threshold, window |
+|---|---|---|---|
+| New issue / Issue came back | `issue_new` / `issue_regression` | none | |
+| Error storm | `log_count` | `env:production level:error` | above 500, 15 min |
+| Many users hit | `users_affected` | `env:production` | 10 or more, 15 min |
+| `<api>` failing (one per API and BFF) | `span_error_rate` | `service:<api> env:production` | above 5%, 5 min |
+| `<worker>` failing | `span_error_rate` | `service:<worker> env:production` | above 10%, 15 min |
+| Pipeline stopped | `log_count` below | `service:<receiver> "file received" env:production` | below 1, 30 min |
+| Rejected / jobs failing | `log_count` | `service:<worker> level:warn "completed with failures" env:production` | above N, 15–30 min |
+| Users hit by a page error | `users_affected` | `service:<web> env:production` | 5 or more, 15 min |
 
 ## Through the API
 
+- Endpoints: rules are per project, `/api/v1/projects/{projectId}/alert-rules` (and `/alerts` for what
+  fired); notification channels are per account, `/api/v1/notification-channels`, **not** under the
+  project (that path is a 404).
 - Header `X-Flogger-Api-Key: <key>`. Keys have scopes: a key that can manage alerts may still get 403
   on logs, dashboards or events. If a call gets 403, tell the user which scope to add; don't guess.
 - `PUT` replaces the whole rule. `GET` it first, change the fields, send all of it back.
 - Read a key from a file the user names; never print it, and never commit it. Tell the user to revoke
   any key pasted into a chat.
+- Before creating, list the rules and skip names that already exist; `POST` doesn't check for duplicates.
 - After changing rules, read them back and show the current value of each: a rule at 0 that should
-  have data is the sign of a wrong query.
+  have data is the sign of a wrong query. A new rule shows no value until its first evaluation, and a
+  service with no production traffic yet (not deployed) stays empty: say so rather than call it broken.
+- `GET .../alerts` shows what fired and whether each email was sent. Check it when the user asks
+  whether alerts work; it is better proof than the rule list.
 - Ask the user to send a test from the channel (Settings → Notifications) to prove the email or Slack
   message arrives.
 

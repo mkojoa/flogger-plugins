@@ -58,6 +58,7 @@ Run the app with a fake endpoint (a small HTTP server that accepts `POST /v1/tra
 | CI build fails: `@flogger/browser/dist/index.js Module parse failed: Unexpected token` (passes locally) | Create React App 4 / webpack 4 can't parse `?.`; newer browser data in CI means Babel no longer converts it | Compile the package with the app's Babel rule ([react.md](react.md#react-17-or-older-or-a-key-set-at-runtime-bff)) |
 | New deploy run stays `pending` with no jobs | An older run of the same workflow is still waiting for approval | Cancel the older run (with the user's agreement); the new one starts |
 | A `log_count` alert never fires, or always fires | The query has no `env:`, or the quoted text isn't what the code logs | Search the query in Logs first; add `env:production` ([alerts-dashboards.md](alerts-dashboards.md)) |
+| An outage, but the alert email only says "error storm" | The service has no rule of its own | Add a `span_error_rate` rule per service ([alerts-dashboards.md](alerts-dashboards.md#a-starting-set)) |
 | Business totals on a dashboard are far too low | The widget counts events, but each event carries a batch `count` | Chart the sum of `count` |
 | No data at all, no errors | Wrong project's key, or the time range doesn't include now | Check the key's project; set the range to the last 15 minutes |
 
