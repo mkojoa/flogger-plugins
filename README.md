@@ -10,9 +10,19 @@ Ask Claude to "add Flogger to this app" (or run `/flogger:integrate`). Claude wi
 3. **Instrument** it on a branch, so it stays off until a key is set.
 4. **Verify** that data arrives: every service, a browser-to-API trace, jobs, releases and events.
 
-Supported today: **ASP.NET Core and .NET worker services** (Serilog, Hangfire), **React** (Vite, Create
-React App, React Router), **React with a C# API** or the **ASP.NET Core + React template**, **Next.js 15
-and 16** (server and browser), and releases from **GitHub Actions** or **Azure DevOps**.
+Supported today: **ASP.NET Core and .NET worker services** (Serilog, Hangfire, SQL Server), **React**
+(Vite, Create React App, React Router, React 17 through `@flogger/browser`), **React with a C# API**, a
+**BFF** or the **ASP.NET Core + React template**, **Next.js 15 and 16** (server and browser), and
+releases from **GitHub Actions** or **Azure DevOps**.
+
+The guides include what we learned rolling Flogger out across a system of APIs, workers and portals:
+keeping it quiet, only real errors as issues, SQL tracing, replacing Seq and New Relic, and the deploy
+problems that came with it.
+
+## Other AI agents
+
+Not using Claude Code? Point Codex, Cursor, Copilot or any other agent at [AGENTS.md](AGENTS.md). It
+holds the same rules in short form and links to the same guides.
 
 ## Install
 
@@ -49,12 +59,13 @@ Or turn on auto-update for it in `/plugin` → Marketplaces.
 ## Contents
 
 ```
+AGENTS.md               the short version, for any AI agent
 plugins/flogger/skills/integrate/
 ├── SKILL.md            the playbook: survey → plan → instrument → verify
 ├── flogger-setup.md    dashboard steps: project, keys, where each value goes
-├── dotnet.md           ASP.NET Core, workers, Serilog, Hangfire
+├── dotnet.md           ASP.NET Core, workers, Serilog, Hangfire, SQL Server, noise
 ├── nextjs.md           server and browser, error pages, Docker build args
-├── react.md            React SPAs, React + C# API, the ASP.NET Core + React template
+├── react.md            React SPAs, React 17 and BFFs, React + C# API, the ASP.NET Core + React template
 ├── ci-releases.md      release reporting from GitHub Actions and Azure DevOps
 ├── events.md           choosing business events, keeping personal data out
 ├── verify.md           checklist and known problems

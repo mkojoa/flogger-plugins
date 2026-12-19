@@ -54,6 +54,72 @@ to the app's `vite-env.d.ts` (`readonly VITE_FLOGGER_KEY?: string`) if it declar
 What this sends: page loads, route changes, fetch/XHR spans, Web Vitals, unhandled errors, render errors
 with the React component stack, and `page.view` events.
 
+## React 17 or older, or a key set at runtime (BFF)
+
+`@flogger/react` needs React 18. For older React, or when one build must work in every environment,
+use `@flogger/browser` and let the server hand the settings to the page. This suits a BFF or any
+ASP.NET Core host that serves the SPA: the key lives in the server's settings (Vault, env), not in the
+bundle, so there is nothing to set at build time.
+
+Server (ASP.NET Core), registered next to `AddFlogger`:
+
+```csharp
+// Settings for the browser. "null" when there is no key, so the page sends nothing.
+endpoints.MapGet("/flogger-config.js", (HttpContext context) =>
+{
+    context.Response.Headers["Cache-Control"] = "no-store";
+    return Results.Text($"window.__FLOGGER__ = {browserSettingsJson};", "application/javascript");
+}).AllowAnonymous();
+```
+
+`browserSettingsJson` holds `key`, `service` (for example `<app>-web`), `environment`, `release`,
+`sampleRate` and `endpoint`, built once at startup from the same `Flogger` section. Use the same
+ingestion key as the server (it can only send data). Add `/flogger-config.js` to the dev proxy
+(`setupProxy.js`, Vite `server.proxy`) and to `IgnoredPaths`.
+
+Page: load it before the bundle, in `public/index.html`:
+
+```html
+<script src="%PUBLIC_URL%/flogger-config.js"></script>
+```
+
+`src/monitoring.js`, imported first in `index.js`:
+
+```js
+import { captureException, init, setUser } from "@flogger/browser"
+
+const settings = typeof window !== "undefined" ? window.__FLOGGER__ : null
+const enabled = Boolean(settings && settings.key)
+
+if (enabled) {
+  init({
+    key: settings.key,
+    service: settings.service,
+    environment: settings.environment,
+    release: settings.release || undefined,
+    endpoint: settings.endpoint || undefined,
+    sampleRate: typeof settings.sampleRate === "number" ? settings.sampleRate : 1,
+  })
+}
+
+export function setMonitoringUser(id) { if (enabled) setUser(id ? { id } : null) }
+export function reportError(error, options) { return enabled ? captureException(error, options) : "" }
+```
+
+Call `reportError` from the app's error boundary `componentDidCatch`, and `setMonitoringUser(sub)` where
+the app learns who is signed in. API calls go to the same site, so `traceparent` reaches the BFF and its
+calls to the API join the same trace.
+
+Check the page's Content Security Policy: `connect-src` must allow the Flogger endpoint, and `script-src`
+must allow `'self'` for `/flogger-config.js`.
+
+**Remove other browser APM scripts** (New Relic, AppDynamics). They overwrite `traceparent`, so the
+browser and server end up in different traces, and Flogger records their beacons as API calls. Remove
+their domains from the CSP as well.
+
+The lockfile: if `npm install` is slow or fails locally, `npm install --package-lock-only` with the npm
+version CI uses updates `package-lock.json` without downloading everything. Keep the lockfile version.
+
 ## Route names (React Router v6 and v7)
 
 Without this, every `/orders/42` is a separate page in Flogger. With `<Routes>`:

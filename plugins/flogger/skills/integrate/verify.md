@@ -25,6 +25,16 @@ and report what you saw, with evidence (status codes, trace ids, counts).
 8. **Still works without Flogger.** With the key unset, or the endpoint unreachable, the app starts and
    serves normally (check this locally before merging).
 
+## Before merging (locally)
+
+Run the app with a fake endpoint (a small HTTP server that accepts `POST /v1/traces`, `/v1/logs`,
+`/ingest/v1/*` and prints what arrives), with `Flogger:Endpoint` pointing at it. Then check:
+
+- a 4xx request creates **no** issue, only a warning log;
+- a real 5xx creates **one** issue with the request and user, and no secrets or query strings;
+- background loops that find nothing send nothing;
+- with no key, nothing is sent and the app works as before.
+
 ## Problems seen in practice
 
 | Symptom | Cause | Fix |
@@ -38,6 +48,13 @@ and report what you saw, with evidence (status codes, trace ids, counts).
 | Still skipping after adding the secret | A GitHub re-run reused the old run | Start a fresh workflow run |
 | Hangfire failures not showing as issues | The job logs and returns instead of throwing, or retries aren't used up yet | Expected; see the job's error log, or add a `*.failed` event |
 | Duplicate logs | Serilog sink plus `ILogger` provider both sending | With Serilog as the provider, `WriteTo.Flogger` alone sends logs |
+| App crashes at startup after the release: `Could not load file or assembly 'Serilog.Sinks.PeriodicBatching'` (or another removed package) | Deploy copied over the folder and left the old DLL; startup code loads every DLL in the folder | Delete the leftover DLLs on each server and recycle the app; make the loader skip DLLs it can't load ([dotnet.md](dotnet.md#removing-an-old-sink-seq-and-others)) |
+| Flogger full of issues for 400/404/409 | `UseFlogger()` reports every exception, including business exceptions the app maps to 4xx | Report from the app's error middleware, 5xx only ([dotnet.md](dotnet.md#apps-with-their-own-error-middleware)) |
+| One error shows as two or three issues | The JWT or EF Core handler logs the error, then the middleware reports it again | Drop those framework `Error` logs; keep the middleware report |
+| Thousands of traces from a worker or poller | A span or SQL span per poll | Spans around real work only; SQL spans only inside a trace |
+| Browser and BFF in separate traces, odd calls to a beacon host | Another APM script (New Relic) overwrites `traceparent` | Remove the other APM script and its CSP domains |
+| `/flogger-config.js` shows `null` | No browser key in the server's settings, or the app wasn't restarted | Add the setting, redeploy or recycle |
+| Build warnings "not tested with net6.0" | The SDK brings Microsoft.Extensions 10 on older .NET | Expected; harmless |
 | No data at all, no errors | Wrong project's key, or the time range doesn't include now | Check the key's project; set the range to the last 15 minutes |
 
 ## Server-side checks (when the user hosts Flogger and gives access)

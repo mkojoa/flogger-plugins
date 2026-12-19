@@ -44,6 +44,58 @@ Add as the last step of each deploy job (`VERSION` from whatever computes the im
 The user adds `FLOGGER_API_KEY` under Settings → Secrets and variables → Actions → **Secrets →
 Repository secrets**, and `FLOGGER_PROJECT_ID` under the **Variables** tab.
 
+## GitHub Actions with many environments
+
+When one workflow deploys the same build to several environments, put the step in a reusable workflow
+and call it after each deploy job, with the environment name the services use:
+
+```yaml
+# .github/workflows/_report-flogger-release.yml
+on:
+  workflow_call:
+    inputs:
+      environment: { required: true, type: string }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          FLOGGER_API_KEY: ${{ secrets.FLOGGER_API_KEY }}
+          PROJECT_ID: ${{ vars.FLOGGER_PROJECT_ID }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ -z "$FLOGGER_API_KEY" ] || [ -z "$PROJECT_ID" ]; then
+            echo "::warning::FLOGGER_API_KEY or FLOGGER_PROJECT_ID not set; skipping."; exit 0
+          fi
+          body=$(jq -n --arg v "$GITHUB_SHA" --arg e "$ENVIRONMENT" \
+            --arg u "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{version: $v, commitSha: $v, environment: $e, url: $u}')
+          # 409 means another environment reported the same release at the same moment: try again.
+          for attempt in 1 2 3; do
+            status=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" -X POST \
+              "https://flogger.persol-enterprise.com/api/v1/projects/$PROJECT_ID/releases" \
+              -H "X-Flogger-Api-Key: $FLOGGER_API_KEY" -H "Content-Type: application/json" -d "$body") || status=000
+            case "$status" in 200|201) echo "Flogger release ${GITHUB_SHA::12} ($ENVIRONMENT): HTTP $status"; exit 0;; esac
+            case "$status" in 409|000|5*) sleep $((attempt * 5));; *) break;; esac
+          done
+          echo "::warning::Could not report the release to Flogger (HTTP $status)"
+```
+
+```yaml
+# in the deploy workflow, once per deploy job
+  report-deploy-staging:
+    needs: deploy-staging
+    uses: ./.github/workflows/_report-flogger-release.yml
+    with: { environment: staging }
+    secrets: inherit
+```
+
+The version here is the commit sha, so the services must report the same: publish with
+`-p:InformationalVersion=${{ github.sha }}` (see [dotnet.md](dotnet.md#settings-from-vault-or-another-flat-key-store)).
+If the build computes its own version (for example a semver tag), pass it in as an input instead and use
+it in both places. If the workflow has `paths-ignore`, add any Flogger readme you write to it, so a
+docs change doesn't deploy.
+
 ## Azure DevOps Pipelines
 
 Secret variables are not exposed to scripts automatically; map them through `env:`.

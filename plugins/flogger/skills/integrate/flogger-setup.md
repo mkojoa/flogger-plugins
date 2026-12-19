@@ -21,7 +21,9 @@ and mobile apps.
    rejects other sites with 403.
 3. Copy the key immediately: it is shown only once.
 
-Use **one key for every service of the app**. Services are told apart by their service name.
+Use **one key for every service of the app**, browser included. Services are told apart by their
+service name. When several apps share one project and key (one system, many repos), leave **Allowed
+origins** empty: browsers always send their origin, so every site not listed would be rejected.
 
 ## 3. Create an API key (only for release reporting from CI)
 
