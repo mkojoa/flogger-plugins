@@ -35,4 +35,4 @@ It links to one guide per stack. Read the one that matches the app before writin
 | [verify.md](plugins/flogger/skills/integrate/verify.md) | Checks before and after deploy, and known problems with fixes |
 
 To point another agent at these rules permanently, copy this file into the app's repo as `AGENTS.md`
-(or add a line to the agent's rules file: "For Flogger, follow https://github.com/mkojoa/flogger-plugins/blob/main/AGENTS.md").
+(or add a line to the agent's rules file: "For Flogger, follow https://github.com/mkojoa/flogger-plugins/blob/master/AGENTS.md").
